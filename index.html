@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="18d0263a41">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com;base-uri 'none';form-action 'none'">
+<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="4432a9dba3">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://api.github.com;base-uri 'none';form-action 'none'">
 <title>Suivi physique</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
@@ -51,8 +51,8 @@ button.q{background:none;color:var(--link);padding:0 10px}button:disabled{opacit
 </style>
 <header class="band top"><div class="in"><h1>Suivi physique</h1><nav><a href="#poids">Poids</a><a href="#seance">Séance</a></nav></div></header>
 <main id="v-login" hidden><section class="band hero"><div class="in"><h2>Connecte-toi</h2><p id="lt">Une seule fois par téléphone.</p>
-<form id="fl" style="max-width:460px"><div class="f"><label class="w">E-mail<input id="le" type="email" autocomplete="username" autocapitalize="off" required></label><label class="w">Mot de passe<input id="lp" type="password" autocomplete="current-password" required></label><button class="w" id="lb" style="background:#0d1530">Me connecter</button></div>
-<button type="button" class="q" id="lo" style="color:#fff;padding:0;margin-top:8px">Mot de passe oublié</button><p id="lm" role="status"></p></form></div></section></main>
+<form id="fl" style="max-width:460px"><div class="f"><input type="text" value="Suivi physique" autocomplete="username" readonly tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;pointer-events:none"><label class="w">Ta clé GitHub<input id="lp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" required></label><button class="w" id="lb" style="background:#0d1530">Me connecter</button></div>
+<p id="lm" role="status"></p></form></div></section></main>
 <main id="v-seance" hidden>
 <section class="band hero"><div class="in"><h2 id="st"></h2><p id="ss"></p><div class="days" id="days"></div></div></section>
 <section class="band ses"><div class="in"><div id="exs"></div><p id="sv" role="status" class="dim"></p>
@@ -63,7 +63,6 @@ button.q{background:none;color:var(--link);padding:0 10px}button:disabled{opacit
 <button id="act" hidden></button>
 <form id="fw"><label for="kg">Ton poids aujourd'hui</label><div class="go"><input id="kg" inputmode="decimal" placeholder="77,5 kg" autocomplete="off" required><button>Enregistrer</button></div>
 <details><summary>Une autre date</summary><input id="wd" type="date" aria-label="Date de la pesée" required></details><p id="wm" role="status"></p></form>
-<label id="imp" hidden style="margin:0 0 18px;max-width:460px">Importer mes données (import.json)<input id="impf" type="file" accept=".json,application/json" style="padding:9px"></label>
 <div class="kpi" id="kpi"></div>
 
 <svg id="ch" role="img" aria-label="Courbe du poids et de sa moyenne sur 7 jours"></svg>
@@ -131,5 +130,5 @@ details{margin-top:14px}summary:not(.fold>summary){cursor:pointer;font-weight:60
 
 </main>
 
-<script src="config.js?v=18d0263a41"></script><script src="depot.js?v=18d0263a41"></script><script src="app.js?v=18d0263a41"></script>
+<script src="config.js?v=4432a9dba3"></script><script src="depot.js?v=4432a9dba3"></script><script src="app.js?v=4432a9dba3"></script>
 </body></html>

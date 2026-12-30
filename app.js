@@ -132,7 +132,7 @@ function goal(x,lim){
   return{l,kg:l.kg,r:R.map(v=>Math.min(x.hi,v+1)),t:'Garde '+w8(x,l.kg)+' et gagne au moins une rep.'}
 }
 const LS={get(){try{return JSON.parse(localStorage.getItem('seances')||'{}')}catch{return{}}},set(o){try{localStorage.setItem('seances',JSON.stringify(o))}catch{}}};
-const HL='Pas de réseau : gardé sur ton téléphone, envoi automatique plus tard.';let tmr=0,busy=0;
+const HL='Gardé sur ton téléphone, envoi automatique plus tard.';let tmr=0,busy=0;
 function save(){clearTimeout(tmr);if(!cur?.dirty)return;cur.dirty=0;const{date,day:d,gym,ex}=cur,o=LS.get();o['t-'+date+'-'+d]={kind:'t',date,day:d,gym,ex:JSON.parse(JSON.stringify(ex))};LS.set(o);mem=o;flush()}
 let mem=LS.get();
 async function flush(){if(busy||!ready)return;busy=1;try{for(let ks;(ks=Object.keys(mem)).length;){const k=ks[0],v=mem[k],j=JSON.stringify(v);await(Object.keys(v.ex).length?put(k,v):col.doc(k).delete());if(JSON.stringify(mem[k])==j){delete mem[k];LS.set(mem)}}if($('sv').dataset.w)say('sv',col.attente()?HL:'Enregistré.')}catch{say('sv','Pas de réseau : gardé sur ton téléphone, envoi automatique plus tard.');setTimeout(flush,20000)}busy=0}
@@ -199,16 +199,15 @@ const apply=a=>{const by=(x,y)=>x.date<y.date?-1:1;
       W=a.filter(x=>x.kind=='w'&&+x.kg&&x.date).map(x=>({...x,kg:+x.kg})).sort(by);C=a.filter(x=>x.kind=='c'&&x.date).sort(by);T=a.filter(x=>x.kind=='t'&&x.date&&x.ex).sort(by);PG=a.find(x=>x.kind=='p')||{kind:'p',gym:1,days:{push:[],pull:[],legs:[]}};S={...DEF,...a.find(x=>x.kind=='s')};MENU=a.find(x=>x.kind=='m')||{prise:[],seche:[]};let nk;C=C.map(c=>(nk=c.neck||nk,nk?{...c,neck:nk}:c));};
 // ---- compte et stockage (depot.js) ----
 col=depot;assets=depot.photos;
-const compte=()=>{const n=depot.attente();$('cpt').textContent='Connecté : '+(depot.email()||'')+'. '+(n?'Des données attendent le réseau pour être envoyées.':depot.vu()?'Tout est sauvegardé.':'');$('imp').hidden=!depot.vu()||depot.a('prog')};
+const compte=()=>{const n=depot.attente();$('cpt').textContent=n?'Des données attendent d\'être envoyées'+(depot.souci()?' ('+depot.souci()+')':'')+'.':depot.vu()?'Tout est sauvegardé.':''};
 const montrer=()=>{ready=depot.pret();if(!ready)return;apply(depot.docs());render();flush();seance();compte()};
 depot.ecoute.docs=montrer;
 depot.ecoute.etat=()=>{compte();if(!depot.attente())for(const i of['sv','wm','cm'])if($(i).textContent.includes(HL))say(i,i=='sv'?'Enregistré.':$(i).textContent.replace(' '+HL,''))};
-depot.ecoute.sortie=()=>{ready=false;mem=LS.get();cur=null;sday=null;painted=0;sDirty=false;for(const k in vues){URL.revokeObjectURL(vues[k]);delete vues[k]}for(const i of['sv','wm','cm','sm'])say(i,'');if(depot.email())say('lt','Ta connexion a expiré. Reconnecte-toi, rien n\'est perdu.');else{say('lt','Une seule fois par téléphone.');location.hash=''}route()};
-const ERR=x=>/^(INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL)/.test(x.code)?'E-mail ou mot de passe incorrect.':/^TOO_MANY/.test(x.code)?'Trop d\'essais. Réessaie dans quelques minutes.':x.code?'Connexion refusée ('+x.code+').':'Pas de réseau. Réessaie quand tu en as.';
-$('fl').onsubmit=async e=>{e.preventDefault();if(!depot.regle)return say('lm','L\'appli n\'est pas encore reliée à Firebase (config.js).');$('lb').disabled=true;say('lm','Connexion…');try{await depot.connexion($('le').value.trim(),$('lp').value);$('lp').value='';say('lm','');route();montrer()}catch(x){say('lm',ERR(x))}$('lb').disabled=false};
-$('lo').onclick=async()=>{const m=$('le').value.trim();if(!m)return say('lm','Écris d\'abord ton e-mail.');try{await depot.oubli(m);say('lm','Si ce compte existe, un e-mail vient de partir pour changer le mot de passe.')}catch(x){say('lm',ERR(x))}};
+depot.ecoute.sortie=()=>{ready=false;mem=LS.get();cur=null;sday=null;painted=0;sDirty=false;for(const k in vues){URL.revokeObjectURL(vues[k]);delete vues[k]}for(const i of['sv','wm','cm','sm'])say(i,'');if(depot.expiree())say('lt','Ta clé a expiré. Colle une nouvelle clé, rien n\'est perdu.');else{say('lt','Une seule fois par téléphone.');location.hash=''}route()};
+const ERR=x=>({FORME:'Cette clé n\'est pas la bonne : elle commence par github_pat_.',PUBLIC:'Arrêt : ton dépôt de données est public. Repasse-le en privé sur GitHub.',401:'Clé refusée : elle est fausse ou expirée.',404:'Cette clé n\'ouvre pas suivi-donnees. Choisis ce dépôt en la créant.',403:'Cette clé ne peut pas écrire. Il lui faut Contents : Read and write.'})[x.code]||(x.code?'Connexion refusée ('+x.code+').':'Pas de réseau. Réessaie quand tu en as.');
+$('fl').onsubmit=async e=>{e.preventDefault();$('lb').disabled=true;say('lm','Connexion…');try{await depot.connexion($('lp').value.trim());$('lp').value='';say('lm','');route();montrer()}catch(x){say('lm',ERR(x))}$('lb').disabled=false};
 $('out').onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent=depot.attente()?'Des données non envoyées seront perdues. Confirmer ?':'Confirmer ?';setTimeout(()=>{delete b.dataset.ok;b.textContent='Se déconnecter'},4000);return}clearTimeout(tmr);cur=null;depot.deconnexion()};
-$('impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=await depot.importer(JSON.parse(await f.text()));say('wm',n+' éléments importés.')}catch{say('wm','Ce fichier n\'est pas lisible.')}e.target.value=''};
+if(depot.expiree())depot.ecoute.sortie();
 route();montrer();depot.sync();
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }

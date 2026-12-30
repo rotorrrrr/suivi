@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone : ouverture immédiate, même sans réseau. version.cjs remplace V à chaque changement.
 // La nouvelle version se télécharge en fond et sert à l'ouverture suivante. Les données, elles, ne passent jamais par ici.
-const V="18d0263a41",NOM="suivi-"+V,FICHIERS=["./","config.js?v="+V,"depot.js?v="+V,"app.js?v="+V,"manifest.webmanifest","icone-180.png","icone-192.png","icone-512.png","barlow-400.woff2","barlow-500.woff2","barlow-600.woff2","condensed-600.woff2","condensed-700.woff2"];
+const V="4432a9dba3",NOM="suivi-"+V,FICHIERS=["./","config.js?v="+V,"depot.js?v="+V,"app.js?v="+V,"manifest.webmanifest","icone-180.png","icone-192.png","icone-512.png","barlow-400.woff2","barlow-500.woff2","barlow-600.woff2","condensed-600.woff2","condensed-700.woff2"];
 // Juste après une mise en ligne, le site peut encore donner l'ancienne page : on garde alors ce qu'on a, le téléphone réessaiera
 addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(NOM);try{await c.addAll(FICHIERS.map(f=>new Request(f,{cache:"reload"})));if(!(await(await c.match("./")).text()).includes(`name="version" content="${V}"`))throw Error("ancienne page")}catch(x){await caches.delete(NOM);throw x}await skipWaiting()})()));
 addEventListener("activate",e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(n=>n.startsWith("suivi-")&&n!==NOM).map(n=>caches.delete(n)))).then(()=>clients.claim())));
