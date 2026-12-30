@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="18d0263a41">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com;base-uri 'none';form-action 'none'">
+<title>Suivi physique</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Suivi">
+<meta name="theme-color" content="#1746d1" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1a3fae" media="(prefers-color-scheme:dark)"><meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no">
+<link rel="preload" href="condensed-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Barlow, copyright 2017 The Barlow Project Authors, licence SIL Open Font License 1.1 (openfontlicense.org) */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(condensed-700.woff2) format("woff2")}
+/* L'heure du téléphone reste lisible sur du bleu quand la page défile */
+[hidden]{display:none!important}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--blue);z-index:9}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1022);--ink:light-dark(#0d1530,#eef1fb);--dim:light-dark(#525b78,#a9b2d0);--line:light-dark(#cfd5e6,#2b3560);--soft:light-dark(#eef2ff,#141c3a);--blue:light-dark(#1746d1,#1a3fae);--link:light-dark(#1746d1,#8fabff);--yel:#ffc61a;--red:light-dark(#c8202a,#ff7d80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}html{background:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:34px;margin-bottom:6px}h3{font-size:23px}p{margin:6px 0;max-width:66ch}.dim{color:var(--dim)}
+button,input,select{font:inherit;font-size:16px;min-height:46px;border-radius:8px}
+input,select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+label{display:block;font-weight:500}label>*{margin-top:4px}
+button{border:0;background:var(--blue);color:#fff;font-weight:600;padding:0 18px;cursor:pointer}
+button.q{background:none;color:var(--link);padding:0 10px}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(24px,4vw,56px)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.f .w{grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--blue);color:#fff}.top{background:var(--blue);color:#fff;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:14px}.top .in{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{font-size:22px;font-weight:600}nav{display:flex;background:#0000003d;border-radius:10px;padding:3px}nav a{color:#fff;text-decoration:none;font-weight:600;min-height:44px;padding:0 16px;display:grid;place-items:center;border-radius:8px}nav a[aria-current]{background:#fff;color:#1746d1}
+.hero{padding-top:14px}#st{font-size:44px}.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.days button{background:none;border:1px solid #ffffff80}.days [aria-pressed=true]{background:var(--yel);color:#0d1530;border-color:var(--yel)}
+.ses{padding-top:4px}.ex{padding:20px 0;border-bottom:1px solid var(--line)}.eh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.eh span{font-weight:600;color:var(--link);white-space:nowrap}.ex p{margin:4px 0 10px}.ex .go2{font-weight:600}
+.sets{display:grid;grid-template-columns:minmax(76px,1.5fr) repeat(var(--n),minmax(0,1fr));gap:8px;max-width:560px}.sets label{font-size:14px;color:var(--dim)}.sets input{font-size:20px;font-weight:600;text-align:center;padding:0 2px;min-height:52px}.sets input::placeholder{color:var(--dim);opacity:.65;font-weight:400}.ex details{margin:4px 0 0}.ex summary{color:var(--dim)}
+.ex svg{width:100%;max-width:560px;height:70px;display:block}.ee{border-top:1px solid var(--line);padding:16px 0}.eb{display:flex;flex-wrap:wrap;gap:4px}
+
+#vt{font-size:clamp(34px,6vw,52px);margin-top:14px;max-width:20ch}#vw{font-size:17px}
+.kpi{display:flex;flex-wrap:wrap;gap:14px 40px;margin:18px 0}.kpi .num{font-size:40px;display:block}.kpi span{font-size:15px}
+#act{background:var(--yel);color:#0d1530;margin:6px 0}
+#ch{display:block;width:100%;height:250px;margin-top:8px}#ch text{fill:#fff;font:14px Barlow,sans-serif}
+#fw{margin:18px 0;max-width:460px}.go{display:flex;gap:8px}.go input{font-size:22px;min-height:54px;background:#fff;color:#0d1530;border:0}.go button{background:#0d1530;min-height:54px;flex:none}.hero details{margin:0}.hero #wd{max-width:200px}#wm:empty,#vw:empty{display:none}
+.fold{border-top:1px solid var(--line);margin:0}.fold>summary{max-width:1120px;margin:auto;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:72px;font:700 25px "Barlow Condensed",sans-serif}.fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"+";font-size:32px;color:var(--link)}.fold[open]>summary::after{content:"−"}.fold>summary small{font:500 15px Barlow,sans-serif;color:var(--dim);margin-left:auto;text-align:right}.fold.band{padding-block:0}.fold>.in{padding-bottom:32px}
+</style>
+<header class="band top"><div class="in"><h1>Suivi physique</h1><nav><a href="#poids">Poids</a><a href="#seance">Séance</a></nav></div></header>
+<main id="v-login" hidden><section class="band hero"><div class="in"><h2>Connecte-toi</h2><p id="lt">Une seule fois par téléphone.</p>
+<form id="fl" style="max-width:460px"><div class="f"><label class="w">E-mail<input id="le" type="email" autocomplete="username" autocapitalize="off" required></label><label class="w">Mot de passe<input id="lp" type="password" autocomplete="current-password" required></label><button class="w" id="lb" style="background:#0d1530">Me connecter</button></div>
+<button type="button" class="q" id="lo" style="color:#fff;padding:0;margin-top:8px">Mot de passe oublié</button><p id="lm" role="status"></p></form></div></section></main>
+<main id="v-seance" hidden>
+<section class="band hero"><div class="in"><h2 id="st"></h2><p id="ss"></p><div class="days" id="days"></div></div></section>
+<section class="band ses"><div class="in"><div id="exs"></div><p id="sv" role="status" class="dim"></p>
+<button class="q" id="ed">Modifier les exercices</button><form id="fe" hidden></form></div></section>
+</main>
+<main id="v-poids" hidden><section class="band hero"><div class="in">
+<h2 id="vt">Chargement de tes données…</h2><p id="vw"></p>
+<button id="act" hidden></button>
+<form id="fw"><label for="kg">Ton poids aujourd'hui</label><div class="go"><input id="kg" inputmode="decimal" placeholder="77,5 kg" autocomplete="off" required><button>Enregistrer</button></div>
+<details><summary>Une autre date</summary><input id="wd" type="date" aria-label="Date de la pesée" required></details><p id="wm" role="status"></p></form>
+<label id="imp" hidden style="margin:0 0 18px;max-width:460px">Importer mes données (import.json)<input id="impf" type="file" accept=".json,application/json" style="padding:9px"></label>
+<div class="kpi" id="kpi"></div>
+
+<svg id="ch" role="img" aria-label="Courbe du poids et de sa moyenne sur 7 jours"></svg>
+<p style="font-size:15px">La ligne jaune est ta moyenne sur 7 jours, la seule à regarder.</p>
+</div></section>
+
+<details class="band fold"><summary>Mon bilan photo<small id="dues"></small></summary><div class="in two">
+
+
+<form id="fc"><p class="dim" id="due"></p>
+<div class="f">
+<label>Photo de face<input id="pf" type="file" accept="image/*" style="padding:9px"></label>
+<label>Tour de taille au nombril (cm)<input id="waist" inputmode="decimal"></label>
+<details class="w" style="margin:0"><summary>Plus précis (facultatif)</summary><div class="f">
+<label>Cou (cm)<input id="neck" inputmode="decimal"></label><label>Bras contracté (cm)<input id="arm" inputmode="decimal"></label>
+<label>Photo de profil<input id="pp" type="file" accept="image/*" style="padding:9px"></label>
+<label>Date<input id="cd" type="date" required></label></div></details>
+<button class="w" id="cb">Enregistrer le bilan</button></div><p id="cm" role="status"></p></form>
+</div></details>
+
+<style>
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.cmp figure{margin:10px 0 0}.cmp img,.none{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:grid;place-items:center;text-align:center;padding:0}.none{border:2px dashed var(--line);padding:14px;color:var(--dim)}
+.cmp dl{display:grid;grid-template-columns:1fr auto;margin:10px 0;gap:4px}.cmp dd{margin:0;font-weight:600}
+</style>
+<details class="band fold"><summary>Avant / après</summary><div class="in"><p class="dim">Même lumière, même pose, même distance.</p>
+<label style="max-width:240px">Vue<select id="view"><option value="pf">Face</option><option value="pp">Profil</option></select></label>
+<div class="cmp"><div><label>Avant<select id="sa"></select></label><div id="oa"></div></div><div><label>Après<select id="sb"></select></label><div id="ob"></div></div></div>
+</div></details>
+
+<style>
+.bar{display:flex;align-items:center;margin:26px 0 10px;height:110px;position:relative}
+.bar::before{content:"";position:absolute;left:0;right:0;height:10px;background:var(--dim);border-radius:5px}
+.bar div{position:relative;height:var(--h);background:var(--c);color:var(--t);border-radius:8px;margin:0 2px;display:grid;place-items:center;font:700 19px "Barlow Condensed",sans-serif;overflow:hidden}
+.ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:22px;margin-top:18px}.ps b{display:block}
+</style>
+<details class="band fold"><summary>Mon planning<small id="pls"></small></summary><div class="in"><p id="pi" class="dim"></p><div class="bar" id="bar"></div><div class="ps" id="ps"></div></div></details>
+
+<style>
+.meal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 0;border-top:1px solid var(--line)}.meal b{font-size:18px}.meal .num{font-size:25px;text-align:right}.meal span{grid-column:1/-1}
+.tot{border-top:4px solid var(--ink)}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{background:none;color:var(--link);border:1px solid var(--line)}.tabs [aria-pressed=true]{background:var(--blue);color:#fff}
+#adj{background:var(--yel);color:#0d1530;padding:14px 16px;border-radius:8px;max-width:none;font-weight:500}
+</style>
+<details class="band fold"><summary>Mes repas<small id="mes"></small></summary><div class="in">
+<div class="tabs" id="tabs"><button data-m="prise">Prise de muscle</button><button data-m="seche">Sèche</button></div>
+<div id="menu"></div><p id="adj"></p>
+<p class="dim">Portions estimées, à 10-15 % près. Le riz et les féculents sont pesés cuits. C'est la courbe de poids qui corrige l'erreur.</p>
+</div></details>
+
+<style>
+.row{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}.row span{flex:1}.row b{min-width:76px;text-align:right}
+details{margin-top:14px}summary:not(.fold>summary){cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
+</style>
+<details class="band fold"><summary>Historique et réglages</summary><div class="in two"><div><h2>Historique</h2><p class="dim">Pour corriger une pesée, enregistre-la à nouveau à la même date.</p><div id="hist"></div><p id="cpt" class="dim" style="margin-top:18px"></p><button class="q" id="out" style="padding:0">Se déconnecter</button></div>
+<form id="fs"><h2>Réglages</h2><div class="f">
+<label>Calories visées<input id="skcal" inputmode="numeric"></label><label>Taille (cm)<input id="sh" inputmode="decimal"></label>
+<label>% de gras de départ<input id="sbf" inputmode="decimal"></label><label>% de gras visé<input id="sgoal" inputmode="decimal"></label>
+<label class="w">Prêt pour le<input id="sdate" type="date"></label><button class="w">Enregistrer les réglages</button></div><p id="sm" role="status"></p>
+<details><summary>Comment c'est calculé</summary>
+<p>La tendance est une droite passée dans tes pesées des 28 derniers jours, depuis le dernier changement de calories. Il faut au moins 6 pesées sur 12 jours.</p>
+<p>En séance : quand toutes tes séries atteignent le haut de la fourchette, la charge monte. Sinon, tu vises une rep de plus. Après 3 séances sans progrès au même poids, le site propose d'alléger de 10 %.</p>
+<p>Prise de muscle : l'objectif est d'environ 0,1 kg par semaine. Sèche : environ 0,5 % de ton poids par semaine. En dehors de la zone, la page propose un ajustement de 100 à 200 kcal, jamais sous 2 000.</p>
+<p>Le taux de gras vient du tour de taille, du cou et de ta taille (formule US Navy, à 3-4 points près). Sans mesures, la page part du chiffre des réglages. La date de sèche garde 3 semaines de marge.</p>
+<p>Ce sont des estimations, pas un avis médical. En sèche, si ton sommeil, ton énergie ou ta libido chutent, remonte à la maintenance et parles-en à un médecin si ça dure.</p></details></form></div></details>
+
+</main>
+
+<script src="config.js?v=18d0263a41"></script><script src="depot.js?v=18d0263a41"></script><script src="app.js?v=18d0263a41"></script>
+</body></html>
